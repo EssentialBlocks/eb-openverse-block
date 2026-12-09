@@ -323,15 +323,15 @@ class EB_Openverse_Block_Ajax {
 
         $param = array_merge( $param, $values );
 
+        $request_headers = array( 'Content-Type' => 'application/json' );
+        if ( ! empty( $token ) ) {
+            $request_headers['Authorization'] = 'Bearer ' . $token;
+        }
+
         $response = EB_Openverse_Blocks_Api::get(
             $url,
             $param,
-            EB_Openverse_Blocks_Api::makeRequestHeader(
-                array(
-					'Content-Type' => 'application/json',
-					'X-API-KEY'    => $token,
-                )
-            ),
+            EB_Openverse_Blocks_Api::makeRequestHeader( $request_headers ),
             array(
                 'timeout' => 20,
             )
