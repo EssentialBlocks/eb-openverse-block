@@ -224,7 +224,20 @@ export default function SeachModal(props) {
           setOpenverseImage(data);
           props.setTrigger(false);
         })
-        .catch((err) => console.log(err));
+        .catch((err) => {
+          console.log(err);
+          if (window.wp && wp.data && wp.data.dispatch("core/notices")) {
+            wp.data
+              .dispatch("core/notices")
+              .createErrorNotice(
+                __(
+                  "The image could not be imported into the Media Library.",
+                  "eb-openverse-block"
+                ),
+                { type: "snackbar" }
+              );
+          }
+        });
     }
   };
 

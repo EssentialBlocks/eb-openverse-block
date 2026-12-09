@@ -362,12 +362,14 @@ class EB_Openverse_Block_Ajax {
             }
         }
 
-        try {
-            echo esc_url( wp_get_attachment_url( self::do_upload( $file, $filename ) ) );
-        } catch ( \Exception $e ) {
-            echo esc_html( 'Upload failed, details: ' . $e->getMessage() );
+        $attachment_id = self::do_upload( $file, $filename );
+        $attachment    = $attachment_id ? wp_get_attachment_url( $attachment_id ) : false;
+
+        if ( ! $attachment ) {
+            wp_send_json_error( __( 'The image could not be imported into the Media Library.', 'eb-openverse-block' ), 500 );
         }
 
+        echo esc_url( $attachment );
         wp_die();
 
     }
