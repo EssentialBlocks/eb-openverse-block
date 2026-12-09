@@ -20,7 +20,7 @@ class EB_Openverse_Blocks_Api {
             return false;
         }
         if ( empty( $params ) ) {
-            return self::remote_get( $url, $header );
+            return self::remote_get( $url, $header, $options );
         }
 
         $url = rtrim( $url, '/' ) . '?';
