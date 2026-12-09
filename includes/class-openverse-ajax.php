@@ -237,6 +237,11 @@ class EB_Openverse_Block_Ajax {
 		$client_id     = $settings['openverseApi']['client_id'] ?? '';
 		$client_secret = $settings['openverseApi']['client_secret'] ?? '';
 
+        // Not registered yet: there is nothing to request a token with.
+        if ( empty( $client_id ) || empty( $client_secret ) ) {
+            wp_send_json_error( "Couldn't found data" );
+        }
+
         // Registration for client id and client secret
         $url = 'https://api.openverse.org/v1/auth_tokens/token/';
 
@@ -258,11 +263,15 @@ class EB_Openverse_Block_Ajax {
         );
 
         $response_array                  = is_object( $response ) ? get_object_vars( $response ) : (array) $response;
-        $access_token                    = $response_array['access_token'] ?? null;
+        $access_token                    = $response_array['access_token'] ?? '';
         $access_token_expires_in         = (int) ( $response_array['expires_in'] ?? 0 );
         $deduct_second_from_expire_token = 60;
+        $ttl                             = $access_token_expires_in - $deduct_second_from_expire_token;
 
-        $set = set_transient( 'eb_openverse_token', $access_token, $access_token_expires_in - $deduct_second_from_expire_token );
+        // Only cache a real token, and never with an expiry of 0 (which means "never expires").
+        if ( is_string( $access_token ) && '' !== $access_token && $ttl > 0 ) {
+            set_transient( 'eb_openverse_token', $access_token, $ttl );
+        }
 
         return $response_array;
     }
