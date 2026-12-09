@@ -365,6 +365,26 @@
 }
 
 .api-info {
+  .openverse-field {
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  .openverse-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1e1e1e;
+  }
+  .openverse-required {
+    color: #d63638;
+    margin-left: 3px;
+  }
+  .openverse-input::placeholder {
+    color: #8a8a8a;
+    opacity: 1;
+  }
   .openverse-input {
     background-color: #fff;
     background-size: 16px 16px;
@@ -382,7 +402,7 @@
     font-family: sans-serif;
     font-size: 100%;
     line-height: 1.15;
-    margin: 0 0 10px 0;
+    margin: 0;
     width: 100%;
     height: 50px;
     box-sizing: border-box;
