@@ -9,6 +9,8 @@ import {
   ATTRIBUTION_MARGIN,
   ATTRIBUTION_PADDING,
   ATTRIBUTION_WIDTH,
+  GALLERY_COLUMNS,
+  GALLERY_GAP,
 } from "./constants";
 import * as ATTRIBUTION_TYPOGRAPHY from "./typoConstants";
 
@@ -67,6 +69,12 @@ const attributes = {
       licenseUrl: "",
       licenseVersion: "",
     },
+  },
+  // Every image when the block holds more than one. `imageurl` / `imageAttr`
+  // always describe the first one.
+  images: {
+    type: "array",
+    default: [],
   },
   selectedImgIndex: {
     type: "number",
@@ -212,6 +220,15 @@ const attributes = {
   }),
   // range controller Separator Caption Width
   ...generateResponsiveRangeAttributes(ATTRIBUTION_WIDTH),
+
+  // gallery layout: number of columns and the gap between images
+  ...generateResponsiveRangeAttributes(GALLERY_COLUMNS, {
+    defaultRange: 3,
+    noUnits: true,
+  }),
+  [`TAB${GALLERY_COLUMNS}Range`]: { type: "number", default: 2 },
+  [`MOB${GALLERY_COLUMNS}Range`]: { type: "number", default: 1 },
+  ...generateResponsiveRangeAttributes(GALLERY_GAP, { defaultRange: 15 }),
 };
 
 export default attributes;
