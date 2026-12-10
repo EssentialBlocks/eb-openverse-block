@@ -88,6 +88,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Check no third-party CDN code is shipped
+        run: npm run check:cdn
+
       - name: WordPress Plugin Deploy
         id: deploy
         uses: 10up/action-wordpress-plugin-deploy@2.3.0
