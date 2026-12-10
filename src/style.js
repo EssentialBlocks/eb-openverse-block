@@ -18,6 +18,8 @@ import {
   ATTRIBUTION_PADDING,
   ATTRIBUTION_TYPOGRAPHY,
   ATTRIBUTION_WIDTH,
+  GALLERY_GAP,
+  GALLERY_COLUMNS,
 } from "./constants";
 
 const {
@@ -152,6 +154,24 @@ export default function Style(props) {
     attributes,
   });
 
+  // gallery: gap between images
+  const {
+    rangeStylesDesktop: galleryGapDesktop,
+    rangeStylesTab: galleryGapTab,
+    rangeStylesMobile: galleryGapMobile,
+  } = generateResponsiveRangeStyles({
+    controlName: GALLERY_GAP,
+    property: "gap",
+    attributes,
+  });
+
+  // gallery: number of columns per screen size
+  const columnsCss = (count) =>
+    count ? `grid-template-columns: repeat(${count}, minmax(0, 1fr));` : "";
+  const galleryColumnsDesktop = columnsCss(attributes[`${GALLERY_COLUMNS}Range`]);
+  const galleryColumnsTab = columnsCss(attributes[`TAB${GALLERY_COLUMNS}Range`]);
+  const galleryColumnsMobile = columnsCss(attributes[`MOB${GALLERY_COLUMNS}Range`]);
+
   //Generate Background
   const {
     backgroundStylesDesktop: wrapperBackgroundStylesDesktop,
@@ -212,6 +232,53 @@ export default function Style(props) {
 	.eb-openverse-grid .eb-openverse-grid-item {
 		cursor: pointer;
 		border: 3px solid transparent;
+		position: relative;
+   }
+	.eb-openverse-grid .eb-openverse-select-badge {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		min-width: 22px;
+		height: 22px;
+		padding: 0 4px;
+		box-sizing: border-box;
+		border-radius: 11px;
+		background: #007cba;
+		color: #fff;
+		font-size: 12px;
+		line-height: 22px;
+		text-align: center;
+		font-weight: 600;
+   }
+	.eb-openverse-gallery-item {
+		position: relative;
+   }
+	.eb-openverse-remove-image {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.7);
+		color: #fff;
+		font-size: 16px;
+		line-height: 24px;
+		text-align: center;
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity 0.15s;
+   }
+	.eb-openverse-gallery-item:hover .eb-openverse-remove-image,
+	.eb-openverse-remove-image:focus {
+		opacity: 1;
+   }
+	.openverse-modal__footer .openverse-selected-count {
+		margin-right: 15px;
+		font-size: 13px;
+		color: #50575e;
    }
 
    .eb_openverse_item_thumbnail {
@@ -479,6 +546,34 @@ export default function Style(props) {
     }
 	`;
 
+  const galleryStylesDesktop = `
+		.eb-openverse-wrapper.${blockId} .eb-openverse-gallery{
+			display: grid;
+			${galleryColumnsDesktop}
+			${galleryGapDesktop}
+		}
+		.eb-openverse-wrapper.${blockId} .eb-openverse-gallery-item{
+			min-width: 0;
+		}
+		.eb-openverse-wrapper.${blockId} .eb-openverse-gallery .image-wrapper img{
+			display: block;
+			width: 100%;
+			height: 100%;
+		}
+	`;
+  const galleryStylesTab = `
+		.eb-openverse-wrapper.${blockId} .eb-openverse-gallery{
+			${galleryColumnsTab}
+			${galleryGapTab}
+		}
+	`;
+  const galleryStylesMobile = `
+		.eb-openverse-wrapper.${blockId} .eb-openverse-gallery{
+			${galleryColumnsMobile}
+			${galleryGapMobile}
+		}
+	`;
+
   const imageStylesTab = `
 		.eb-openverse-wrapper.${blockId} .image-wrapper{
 			width${imageWidthTab || ": auto"};
@@ -523,18 +618,21 @@ export default function Style(props) {
   const desktopAllStyles = softMinifyCssStrings(`
 		${wrapperStylesDesktop}
 		${imageStylesDesktop}
+		${galleryStylesDesktop}
 	`);
 
   // all css styles for Tab in strings ⬇
   const tabAllStyles = softMinifyCssStrings(`
 		${wrapperStylesTab}
 		${imageStylesTab}
+		${galleryStylesTab}
 	`);
 
   // all css styles for Mobile in strings ⬇
   const mobileAllStyles = softMinifyCssStrings(`
 		${wrapperStylesMobile}
 		${imageStylesMobile}
+		${galleryStylesMobile}
 	`);
 
   // Set All Style in "blockMeta" Attribute

@@ -26,6 +26,8 @@ import {
     WRAPPER_PADDING,
     WRAPPER_BORDER_SHADOW,
     IMAGE_WIDTH,
+    GALLERY_COLUMNS,
+    GALLERY_GAP,
     IMAGE_HEIGHT,
     SIZE_UNIT_TYPES,
     IMAGE_BORDER_SHADOW,
@@ -63,6 +65,7 @@ function Inspector(props) {
         hoverEffect,
         complexStyle,
         autoFit,
+        images,
     } = attributes;
 
     const changeStyle = (selected) => {
@@ -310,6 +313,29 @@ function Inspector(props) {
                                             checked={autoFit}
                                             onChange={(autoFit) => setAttributes({ autoFit })}
                                         />
+
+                                        {Array.isArray(images) && images.length > 1 && (
+                                            <>
+                                                <ResponsiveRangeController
+                                                    baseLabel={__("Columns", "essential-blocks")}
+                                                    controlName={GALLERY_COLUMNS}
+                                                    resRequiredProps={resRequiredProps}
+                                                    min={1}
+                                                    max={8}
+                                                    step={1}
+                                                    noUnits
+                                                />
+                                                <ResponsiveRangeController
+                                                    baseLabel={__("Gap", "essential-blocks")}
+                                                    controlName={GALLERY_GAP}
+                                                    resRequiredProps={resRequiredProps}
+                                                    min={0}
+                                                    max={100}
+                                                    step={1}
+                                                    units={UNIT_TYPES}
+                                                />
+                                            </>
+                                        )}
 
                                         <SelectControl
                                             label={__("Hover Effect", "essential-blocks")}

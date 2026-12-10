@@ -1,6 +1,6 @@
 import { __ } from "@wordpress/i18n";
 import { useState } from "@wordpress/element";
-import { safeUrl } from "./safeUrl";
+import { imageRecord, getImages, attributesFromImages } from "./imageHelpers";
 
 import Items from "./items";
 import Loading from "./loading";
@@ -15,6 +15,9 @@ import {
   FILTER_SIZE,
 } from "../constants";
 import NoData from "./noData";
+
+// Most images that can be added in one go.
+const MAX_SELECTION = 10;
 
 export default function SeachModal(props) {
   const {
@@ -35,6 +38,7 @@ export default function SeachModal(props) {
     setOpenverseModal,
     openverseDataFetch,
     openverseDataCount,
+    mode,
   } = props;
 
   const { searchQ } = attributes;
@@ -184,48 +188,113 @@ export default function SeachModal(props) {
     }
   };
 
-  // image upload
-  const [selectItem, setSelectItem] = useState(null);
+  // image selection (several images can be picked at once)
+  const [selectedItems, setSelectedItems] = useState([]);
+  const [importProgress, setImportProgress] = useState(null);
 
-  const uploadImage = (e) => {
-    if (selectItem) {
-      let data = new FormData();
-      data.append("action", "eb_get_item");
-      data.append(
-        "openverse_item_nonce",
-        EBOpenVerseLocalize.openverse_item_nonce
-      );
-
-      data.append("image_url", selectItem.url);
-
-      fetch(EBOpenVerseLocalize.ajax_url, {
-        method: "POST",
-        body: data,
-      }) // wrapped
-        .then((res) => {
-          if (!res.ok) {
-            throw new Error(res.statusText);
-          }
-          return res.text();
-        })
-        .then((data) => {
-          setAttributes({
-            imageurl: data,
-            imageAttr: {
-              title: selectItem.title,
-              foreignUrl: safeUrl(selectItem.foreign_landing_url) || "",
-              creator: selectItem.creator,
-              creatorUrl: safeUrl(selectItem.creator_url) || "",
-              license: selectItem.license,
-              licenseUrl: safeUrl(selectItem.license_url) || "",
-              licenseVersion: selectItem.license_version,
-            },
-          });
-          setOpenverseImage(data);
-          props.setTrigger(false);
-        })
-        .catch((err) => console.log(err));
+  const showError = (message) => {
+    if (window.wp && wp.data && wp.data.dispatch("core/notices")) {
+      wp.data
+        .dispatch("core/notices")
+        .createErrorNotice(message, { type: "snackbar" });
     }
+  };
+
+  const toggleItem = (item) => {
+    if (importProgress) {
+      return;
+    }
+    const exists = selectedItems.some((selected) => selected.id === item.id);
+    if (exists) {
+      setSelectedItems(selectedItems.filter((selected) => selected.id !== item.id));
+    } else if (selectedItems.length < MAX_SELECTION) {
+      setSelectedItems([...selectedItems, item]);
+    } else {
+      showError(
+        __("You can add up to 10 images at a time.", "eb-openverse-block")
+      );
+    }
+  };
+
+  const closeModal = () => {
+    if (importProgress) {
+      return;
+    }
+    setSelectedItems([]);
+    props.setTrigger(false);
+  };
+
+  // Copies one image into the Media Library and resolves with its local URL.
+  const importImage = (item) => {
+    const data = new FormData();
+    data.append("action", "eb_get_item");
+    data.append(
+      "openverse_item_nonce",
+      EBOpenVerseLocalize.openverse_item_nonce
+    );
+    data.append("image_url", item.url);
+
+    return fetch(EBOpenVerseLocalize.ajax_url, {
+      method: "POST",
+      body: data,
+    }).then((res) => {
+      if (!res.ok) {
+        throw new Error(res.statusText);
+      }
+      return res.text();
+    });
+  };
+
+  const uploadImages = async () => {
+    if (!selectedItems.length || importProgress) {
+      return;
+    }
+
+    // Import one at a time so a slow remote host is not hit with many requests at once.
+    const imported = [];
+    let failed = 0;
+    for (let i = 0; i < selectedItems.length; i++) {
+      setImportProgress({ done: i, total: selectedItems.length });
+      try {
+        const url = await importImage(selectedItems[i]);
+        if (!url) {
+          throw new Error("Empty response");
+        }
+        imported.push({ item: selectedItems[i], url });
+      } catch (err) {
+        console.log(err);
+        failed++;
+      }
+    }
+    setImportProgress(null);
+
+    if (failed) {
+      showError(
+        failed === selectedItems.length
+          ? __(
+              "The images could not be imported into the Media Library.",
+              "eb-openverse-block"
+            )
+          : `${failed} ${__(
+              "image(s) could not be imported into the Media Library.",
+              "eb-openverse-block"
+            )}`
+      );
+    }
+
+    if (!imported.length) {
+      return;
+    }
+
+    // All images live in this one block: "append" adds them to the ones already
+    // there, anything else replaces them.
+    const added = imported.map(({ item, url }) => imageRecord(item, url));
+    const next = mode === "append" ? [...getImages(attributes), ...added] : added;
+    setAttributes(attributesFromImages(next));
+    setOpenverseImage(added[0].url);
+
+    setSelectedItems([]);
+    props.setTrigger(false);
   };
 
   const [limit, setLimit] = useState(12);
@@ -249,7 +318,7 @@ export default function SeachModal(props) {
           <div className="title-section">
             {__("Select Media", "eb-openverse-block")}
           </div>
-          <button className="close-btn" onClick={() => props.setTrigger(false)}>
+          <button className="close-btn" onClick={closeModal}>
             <span class="dashicons dashicons-no"></span>
           </button>
         </div>
@@ -283,8 +352,8 @@ export default function SeachModal(props) {
                   {!openverseError.status && (
                     <Items
                       data={openverseData}
-                      selectItem={selectItem}
-                      setSelectItem={setSelectItem}
+                      selectedItems={selectedItems}
+                      toggleItem={toggleItem}
                     />
                   )}
                 </>
@@ -454,12 +523,26 @@ export default function SeachModal(props) {
         </div>
 
         <div className="openverse-modal__footer">
+          <span className="openverse-selected-count">
+            {selectedItems.length}
+            {" / "}
+            {MAX_SELECTION} {__("selected", "eb-openverse-block")}
+          </span>
           <button
             className="select-btn"
-            disabled={!selectItem ? true : false}
-            onClick={uploadImage}
+            disabled={!selectedItems.length || !!importProgress}
+            onClick={uploadImages}
           >
-            {__("Select", "eb-openverse-block")}
+            {importProgress
+              ? `${__("Adding", "eb-openverse-block")} ${
+                  importProgress.done + 1
+                }/${importProgress.total} …`
+              : selectedItems.length > 1
+              ? `${__("Add", "eb-openverse-block")} ${selectedItems.length} ${__(
+                  "images",
+                  "eb-openverse-block"
+                )}`
+              : __("Select", "eb-openverse-block")}
           </button>
         </div>
       </div>
