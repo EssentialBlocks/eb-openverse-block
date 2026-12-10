@@ -7,8 +7,9 @@
   "main": "Gruntfile.js",
   "scripts": {
     "start": "wp-scripts start",
-    "build": "wp-scripts build",
-    "packages-update": "wp-scripts packages-update"
+    "build": "wp-scripts build && node scripts/copy-monaco.js",
+    "packages-update": "wp-scripts packages-update",
+    "check:cdn": "node scripts/check-no-cdn.js"
   },
   "engines": {
     "node": "22.x"
@@ -28,6 +29,7 @@
     "@wordpress/scripts": "^19.2.2",
     "babel-loader": "^8.2.3",
     "lodash": "^4.17.21",
+    "monaco-editor": "0.55.1",
     "react": "^17.0.2",
     "react-dom": "^17.0.2"
   },
