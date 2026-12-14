@@ -230,16 +230,17 @@ class EB_Openverse_Block_Ajax {
         // get client idd ... from db
         $settings = get_option( 'eb_settings' );
 
+        // Not registered: no token. Return nothing rather than ending the request, so
+        // the image search that also calls this can still run without a token.
         if ( ! is_array( $settings ) || ! isset( $settings['openverseApi'] ) ) {
-            wp_send_json_error( "Couldn't found data" );
+            return array();
         }
 
 		$client_id     = $settings['openverseApi']['client_id'] ?? '';
 		$client_secret = $settings['openverseApi']['client_secret'] ?? '';
 
-        // Not registered yet: there is nothing to request a token with.
         if ( empty( $client_id ) || empty( $client_secret ) ) {
-            wp_send_json_error( "Couldn't found data" );
+            return array();
         }
 
         // Registration for client id and client secret
@@ -284,6 +285,9 @@ class EB_Openverse_Block_Ajax {
         self::require_capability( 'manage_options' );
 
         $response = self::eb_generate_openverse_token_callback();
+        if ( empty( $response ) ) {
+            wp_send_json_error( "Couldn't found data" );
+        }
 
         // The token is cached server side; the editor only needs to know it worked.
         unset( $response['access_token'] );
