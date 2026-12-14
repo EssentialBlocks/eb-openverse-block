@@ -159,11 +159,11 @@ class EB_Openverse_Block_Ajax {
                 'description' => '1234xyzv',
                 'email'       => $email,
             ),
-            EB_Openverse_Blocks_Api::makeRequestHeader(
-                array(
-					'Content-Type' => 'application/json',
-                )
-            ),
+            '',
+            array(),
+            // Request options, not headers: the body is sent as plain form
+            // fields, which the API accepts (a multipart Content-Type header
+            // makes the token endpoint answer 400).
             array(
                 'timeout' => 20,
             )
@@ -253,11 +253,11 @@ class EB_Openverse_Block_Ajax {
                 'client_secret' => $client_secret,
                 'grant_type'    => 'client_credentials',
             ),
-            EB_Openverse_Blocks_Api::makeRequestHeader(
-                array(
-					'Content-Type' => 'multipart/form-data',
-                )
-            ),
+            '',
+            array(),
+            // Request options, not headers: the body is sent as plain form
+            // fields, which the API accepts (a multipart Content-Type header
+            // makes the token endpoint answer 400).
             array(
                 'timeout' => 20,
             )
