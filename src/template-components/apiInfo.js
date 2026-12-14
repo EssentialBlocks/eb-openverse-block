@@ -1,7 +1,12 @@
 import { __ } from "@wordpress/i18n";
 import { useState, useEffect } from "@wordpress/element";
+import { useInstanceId } from "@wordpress/compose";
 
 export const ApiInfo = (props) => {
+  // One form per unregistered block: ids must differ when several are in a post.
+  const instanceId = useInstanceId(ApiInfo, "eb-openverse-api");
+  const emailId = `${instanceId}-email`;
+  const nameId = `${instanceId}-name`;
   const {
     attributes,
     setAttributes,
@@ -113,14 +118,15 @@ export const ApiInfo = (props) => {
   return (
     <div className="api-info">
       <div className="openverse-field">
-        <label htmlFor="mail-form" className="openverse-label">
+        <label htmlFor={emailId} className="openverse-label">
           {__("Email address", "eb-openverse-block")}
-          <span className="openverse-required">*</span>
+          <span className="openverse-required" aria-hidden="true">*</span>
         </label>
         <input
           type="email"
           name="mail-form"
-          id="mail-form"
+          id={emailId}
+          aria-required="true"
           className="openverse-input"
           placeholder={__("e.g. you@example.com", "eb-openverse-block")}
           defaultValue={!apiInfo.email ? "" : apiInfo.email}
@@ -132,13 +138,14 @@ export const ApiInfo = (props) => {
       </div>
 
       <div className="openverse-field">
-        <label htmlFor="name" className="openverse-label">
+        <label htmlFor={nameId} className="openverse-label">
           {__("Project name", "eb-openverse-block")}
-          <span className="openverse-required">*</span>
+          <span className="openverse-required" aria-hidden="true">*</span>
         </label>
         <input
           type="text"
-          id="name"
+          id={nameId}
+          aria-required="true"
           className="openverse-input"
           placeholder={__("e.g. My Awesome Website", "eb-openverse-block")}
           defaultValue={!apiInfo.name ? "" : apiInfo.name}
