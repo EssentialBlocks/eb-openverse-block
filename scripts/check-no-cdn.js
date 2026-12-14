@@ -17,7 +17,14 @@ const localOverride = "assets/vendors/monaco/vs";
 
 const problems = [];
 
-for (const file of fs.readdirSync(dist).filter((f) => /\.(js|css)$/.test(f))) {
+// Every .js/.css under dist/, subfolders included (dist/frontend/ and others).
+const walk = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(full) : [path.relative(dist, full)];
+  });
+
+for (const file of walk(dist).filter((f) => /\.(js|css)$/.test(f))) {
   const code = fs.readFileSync(path.join(dist, file), "utf8");
   const hasDefault = monacoDefault.test(code);
   monacoDefault.lastIndex = 0;
