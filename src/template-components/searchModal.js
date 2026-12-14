@@ -1,4 +1,4 @@
-import { __ } from "@wordpress/i18n";
+import { __, _n, sprintf } from "@wordpress/i18n";
 import { useState } from "@wordpress/element";
 import { imageRecord, getImages, attributesFromImages } from "./imageHelpers";
 
@@ -275,10 +275,16 @@ export default function SeachModal(props) {
               "The images could not be imported into the Media Library.",
               "eb-openverse-block"
             )
-          : `${failed} ${__(
-              "image(s) could not be imported into the Media Library.",
-              "eb-openverse-block"
-            )}`
+          : sprintf(
+              /* translators: %d: number of images that failed to import. */
+              _n(
+                "%d image could not be imported into the Media Library.",
+                "%d images could not be imported into the Media Library.",
+                failed,
+                "eb-openverse-block"
+              ),
+              failed
+            )
       );
     }
 
@@ -524,9 +530,12 @@ export default function SeachModal(props) {
 
         <div className="openverse-modal__footer">
           <span className="openverse-selected-count">
-            {selectedItems.length}
-            {" / "}
-            {MAX_SELECTION} {__("selected", "eb-openverse-block")}
+            {sprintf(
+              /* translators: 1: images selected, 2: most images allowed. */
+              __("%1$d / %2$d selected", "eb-openverse-block"),
+              selectedItems.length,
+              MAX_SELECTION
+            )}
           </span>
           <button
             className="select-btn"
@@ -534,14 +543,18 @@ export default function SeachModal(props) {
             onClick={uploadImages}
           >
             {importProgress
-              ? `${__("Adding", "eb-openverse-block")} ${
-                  importProgress.done + 1
-                }/${importProgress.total} …`
+              ? sprintf(
+                  /* translators: 1: image being added, 2: images in total. */
+                  __("Adding %1$d/%2$d …", "eb-openverse-block"),
+                  importProgress.done + 1,
+                  importProgress.total
+                )
               : selectedItems.length > 1
-              ? `${__("Add", "eb-openverse-block")} ${selectedItems.length} ${__(
-                  "images",
-                  "eb-openverse-block"
-                )}`
+              ? sprintf(
+                  /* translators: %d: number of selected images. */
+                  __("Add %d images", "eb-openverse-block"),
+                  selectedItems.length
+                )
               : __("Select", "eb-openverse-block")}
           </button>
         </div>
