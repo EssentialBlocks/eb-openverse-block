@@ -31,3 +31,6 @@ index.js.map
 yarn.lock
 # Source maps expose the private controls source
 *.map
+
+# Monaco editor files copied from node_modules by `npm run build` (scripts/copy-monaco.js)
+/assets/vendors/

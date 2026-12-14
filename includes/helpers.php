@@ -59,6 +59,9 @@ class EB_Openverse_Helper
             wp_localize_script('eb-openverse-block-controls-util', 'EssentialBlocksLocalize', array(
                 'eb_wp_version' => (float) get_bloginfo('version'),
                 'rest_rootURL' => get_rest_url(),
+                // Where the Custom CSS editor (Monaco) finds the files this plugin ships,
+                // so nothing is loaded from a CDN.
+                'eb_plugins_url' => EB_OPENVERSE_BLOCK_ADMIN_URL,
             ));
 
             wp_localize_script('eb-openverse-block-controls-util', 'EBOpenVerseLocalize', array(
