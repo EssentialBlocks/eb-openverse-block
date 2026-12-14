@@ -112,27 +112,39 @@ export const ApiInfo = (props) => {
 
   return (
     <div className="api-info">
-      <input
-        type="mail"
-        name="mail-form"
-        id="mail-form"
-        class="openverse-input"
-        placeholder={__("user@example.com", "eb-openverse-block")}
-        defaultValue={!apiInfo.email ? "" : apiInfo.email}
-        onChange={(e) => handleEmailChange(e)}
-      />
-      {apiInfo.email && emailError && (
-        <span className="eb-alert-error">{emailError}</span>
-      )}
+      <div className="openverse-field">
+        <label htmlFor="mail-form" className="openverse-label">
+          {__("Email address", "eb-openverse-block")}
+          <span className="openverse-required">*</span>
+        </label>
+        <input
+          type="email"
+          name="mail-form"
+          id="mail-form"
+          className="openverse-input"
+          placeholder={__("e.g. you@example.com", "eb-openverse-block")}
+          defaultValue={!apiInfo.email ? "" : apiInfo.email}
+          onChange={(e) => handleEmailChange(e)}
+        />
+        {apiInfo.email && emailError && (
+          <span className="eb-alert-error">{emailError}</span>
+        )}
+      </div>
 
-      <input
-        type="text"
-        id="name"
-        className="openverse-input"
-        placeholder={__("My amazing project", "eb-openverse-block")}
-        defaultValue={!apiInfo.name ? "" : apiInfo.name}
-        onChange={(e) => handleNameChange(e)}
-      />
+      <div className="openverse-field">
+        <label htmlFor="name" className="openverse-label">
+          {__("Project name", "eb-openverse-block")}
+          <span className="openverse-required">*</span>
+        </label>
+        <input
+          type="text"
+          id="name"
+          className="openverse-input"
+          placeholder={__("e.g. My Awesome Website", "eb-openverse-block")}
+          defaultValue={!apiInfo.name ? "" : apiInfo.name}
+          onChange={(e) => handleNameChange(e)}
+        />
+      </div>
 
       {openverseRegError.status && openverseRegError.type == "Error" && (
         <span className="eb-alert-error">{openverseRegError.message}</span>
