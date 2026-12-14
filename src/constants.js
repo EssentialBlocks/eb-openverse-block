@@ -13,6 +13,8 @@ export const ATTRIBUTION_MARGIN = "captionMargin";
 export const ATTRIBUTION_PADDING = "captionPadding";
 export const ATTRIBUTION_TYPOGRAPHY = "captionTypo";
 export const ATTRIBUTION_WIDTH = "captionWidth";
+export const GALLERY_COLUMNS = "galleryColumns";
+export const GALLERY_GAP = "galleryGap";
 
 export const VERTICAL_ALIGN = [
   { label: __("Top", "eb-openverse-block"), value: "top" },
