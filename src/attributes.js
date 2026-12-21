@@ -43,6 +43,11 @@ const attributes = {
     type: "string",
     default: "",
   },
+  // Inserter preview image, set only by the block's `example`.
+  cover: {
+    type: "string",
+    default: "",
+  },
   apiKey: {
     type: "string",
   },

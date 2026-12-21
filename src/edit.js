@@ -54,6 +54,7 @@ export default function Edit(props) {
     imageurl,
     apiInfo,
     searchQ,
+    cover,
   } = attributes;
 
   const [loadingApi, setLoadingApi] = useState(false);
@@ -286,6 +287,16 @@ export default function Edit(props) {
         .catch((err) => console.log(err));
     }
   }, [pagination]);
+
+  // The inserter preview passes `cover` through the block's example: show the
+  // preview image instead of the live search form.
+  if (cover) {
+    return (
+      <div>
+        <img src={cover} alt={__("Openverse block preview", "eb-openverse-block")} style={{ maxWidth: "100%" }} />
+      </div>
+    );
+  }
 
   return (
     <>
