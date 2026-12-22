@@ -20,7 +20,7 @@ class EB_Openverse_Blocks_Api {
             return false;
         }
         if ( empty( $params ) ) {
-            return self::remote_get( $url, $header );
+            return self::remote_get( $url, $header, $options );
         }
 
         $url = rtrim( $url, '/' ) . '?';
@@ -38,13 +38,14 @@ class EB_Openverse_Blocks_Api {
      * @param array  $data
      * @param string $key
      * @param array  $headers
+     * @param array  $options Request options for wp_remote_post(), e.g. timeout.
      * @return array|bool|mixed|object|string
      */
-    public static function post( $url, $data = array(), $key = '', $headers = array() ) {
+    public static function post( $url, $data = array(), $key = '', $headers = array(), $options = array() ) {
         if ( empty( $url ) ) {
             return false;
         }
-        return self::remote_post( $url, $data, $key, $headers );
+        return self::remote_post( $url, $data, $key, $headers, $options );
     }
 
     /**
@@ -85,18 +86,18 @@ class EB_Openverse_Blocks_Api {
      * @param array  $data
      * @param bool   $token
      * @param array  $headers
+     * @param array  $options
      * @return array|mixed|object
      */
-    private static function remote_post( $url, $data, $apiKey = '', $headers = array() ) {
-        $request = array();
+    private static function remote_post( $url, $data, $apiKey = '', $headers = array(), $options = array() ) {
+        // Body and headers are built below and are not taken from $options.
+        $request = array_diff_key( (array) $options, array_flip( array( 'body', 'headers' ) ) );
 
         if ( ! empty( $data ) ) {
-            $request = array(
-                'body' => $data,
-            );
+            $request['body'] = $data;
         }
 
-        if ( $apiKey ) {
+        if ( is_string( $apiKey ) && '' !== $apiKey ) {
             $request['headers']['X-API-KEY'] = $apiKey;
         }
         if ( ! empty( $headers ) ) {

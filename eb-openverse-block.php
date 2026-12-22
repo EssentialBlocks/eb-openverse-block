@@ -2,7 +2,7 @@
 /**
  * Plugin Name:     EB Openverse Block
  * Description:     Easily search & use royalty free images, stock photos, CC-licensed images, etc from Openverse for your website.
- * Version:         1.2.4
+ * Version:         1.2.5
  * Author:          WPDeveloper
  * Author URI:      https://wpdeveloper.net
  * License:         GPL-3.0-or-later
@@ -41,7 +41,7 @@ require_once __DIR__ . '/includes/class-openverse-ajax.php';
  */
 function create_block_eb_openverse_block_init() {
 	if ( ! defined( 'EB_OPENVERSE_BLOCK_VERSION' ) ) {
-		define( 'EB_OPENVERSE_BLOCK_VERSION', '1.2.4' );
+		define( 'EB_OPENVERSE_BLOCK_VERSION', '1.2.5' );
 	}
 	if ( ! defined( 'EB_OPENVERSE_BLOCK_ADMIN_URL' ) ) {
 		define( 'EB_OPENVERSE_BLOCK_ADMIN_URL', plugin_dir_url( __FILE__ ) );
@@ -52,9 +52,17 @@ function create_block_eb_openverse_block_init() {
 
 	$script_asset_path = EB_OPENVERSE_BLOCK_ADMIN_PATH . '/dist/index.asset.php';
 	if ( ! file_exists( $script_asset_path ) ) {
-		throw new Error(
-			'You need to run `npm start` or `npm run build` for the "block/testimonial" block first.'
+		add_action(
+			'admin_notices',
+			function () {
+				if ( current_user_can( 'manage_options' ) ) {
+					echo '<div class="notice notice-error"><p>'
+						. esc_html__( 'EB Openverse Block: build files are missing. Run `npm run build` in the plugin folder.', 'eb-openverse-block' )
+						. '</p></div>';
+				}
+			}
 		);
+		return;
 	}
 	$index_js         = EB_OPENVERSE_BLOCK_ADMIN_URL . 'dist/index.js';
 	$script_asset     = require $script_asset_path;

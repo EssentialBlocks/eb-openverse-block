@@ -1,7 +1,12 @@
 import { __ } from "@wordpress/i18n";
 import { useState, useEffect } from "@wordpress/element";
+import { useInstanceId } from "@wordpress/compose";
 
 export const ApiInfo = (props) => {
+  // One form per unregistered block: ids must differ when several are in a post.
+  const instanceId = useInstanceId(ApiInfo, "eb-openverse-api");
+  const emailId = `${instanceId}-email`;
+  const nameId = `${instanceId}-name`;
   const {
     attributes,
     setAttributes,
@@ -112,27 +117,41 @@ export const ApiInfo = (props) => {
 
   return (
     <div className="api-info">
-      <input
-        type="mail"
-        name="mail-form"
-        id="mail-form"
-        class="openverse-input"
-        placeholder={__("user@example.com", "eb-openverse-block")}
-        defaultValue={!apiInfo.email ? "" : apiInfo.email}
-        onChange={(e) => handleEmailChange(e)}
-      />
-      {apiInfo.email && emailError && (
-        <span className="eb-alert-error">{emailError}</span>
-      )}
+      <div className="openverse-field">
+        <label htmlFor={emailId} className="openverse-label">
+          {__("Email address", "eb-openverse-block")}
+          <span className="openverse-required" aria-hidden="true">*</span>
+        </label>
+        <input
+          type="email"
+          name="mail-form"
+          id={emailId}
+          aria-required="true"
+          className="openverse-input"
+          placeholder={__("e.g. you@example.com", "eb-openverse-block")}
+          defaultValue={!apiInfo.email ? "" : apiInfo.email}
+          onChange={(e) => handleEmailChange(e)}
+        />
+        {apiInfo.email && emailError && (
+          <span className="eb-alert-error">{emailError}</span>
+        )}
+      </div>
 
-      <input
-        type="text"
-        id="name"
-        className="openverse-input"
-        placeholder={__("My amazing project", "eb-openverse-block")}
-        defaultValue={!apiInfo.name ? "" : apiInfo.name}
-        onChange={(e) => handleNameChange(e)}
-      />
+      <div className="openverse-field">
+        <label htmlFor={nameId} className="openverse-label">
+          {__("Project name", "eb-openverse-block")}
+          <span className="openverse-required" aria-hidden="true">*</span>
+        </label>
+        <input
+          type="text"
+          id={nameId}
+          aria-required="true"
+          className="openverse-input"
+          placeholder={__("e.g. My Awesome Website", "eb-openverse-block")}
+          defaultValue={!apiInfo.name ? "" : apiInfo.name}
+          onChange={(e) => handleNameChange(e)}
+        />
+      </div>
 
       {openverseRegError.status && openverseRegError.type == "Error" && (
         <span className="eb-alert-error">{openverseRegError.message}</span>
