@@ -112,7 +112,7 @@ Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
 
-= 1.2.5 - 17/12/2026 =
+= 1.2.5 - 22/12/2026 =
 * Added: Select multiple images and show them as a grid
 * Fixed: Image import errors
 * Fixed: Image search without API registration
