@@ -80,12 +80,7 @@ jobs:
       - name: Running NPM Install & Build
         run: |
           npm ci
-          npm run build
-
-      - name: Building Controls
-        working-directory: controls
-        run: |
-          npm ci
+          npm ci --prefix controls
           npm run build
 
       - name: Check no third-party CDN code is shipped
