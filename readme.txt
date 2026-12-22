@@ -4,7 +4,7 @@ Tags: Free images, openverse, stock photos, image block, images, photos, Gutenbe
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -111,6 +111,9 @@ Google: [Terms of Service](https://policies.google.com/terms), [Privacy Policy](
 Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
+
+= 1.2.6 - 22/12/2026 =
+* Improved: Compatibility with WordPress 7.2
 
 = 1.2.5 - 22/12/2026 =
 * Added: Select multiple images and show them as a grid
