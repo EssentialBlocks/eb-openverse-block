@@ -3,8 +3,8 @@ Contributors: wpdevteam, re_enter_rupok, Asif2BD, rahat89, RahatSheikhLeon
 Tags: Free images, openverse, stock photos, image block, images, photos, Gutenberg image block, WordPress images, EB Open Verse
 Requires at least: 6.0
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 1.2.4
+Tested up to: 7.2
+Stable tag: 1.2.5
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -111,6 +111,19 @@ Google: [Terms of Service](https://policies.google.com/terms), [Privacy Policy](
 Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
+
+= 1.2.5 - 22/12/2026 =
+* Added: Select multiple images and show them as a grid
+* Fixed: Image import errors
+* Fixed: Image search without API registration
+* Fixed: PHP warning on token & registration requests
+* Fixed: Inserter preview image
+* Fixed: Editor settings conflict with other Essential Blocks plugins
+* Improved: Custom CSS editor loads from the plugin instead of CDN
+* Improved: Registration form labels & accessibility
+* Improved: Switch controls visibility in block settings
+* Improved: Compatibility with WordPress 7.2
+* Few minor bug fixes & improvements
 
 = 1.2.4 - 15/11/2026 =
 * Fixed: Unsaved changes issue in editor

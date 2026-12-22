@@ -159,11 +159,11 @@ class EB_Openverse_Block_Ajax {
                 'description' => '1234xyzv',
                 'email'       => $email,
             ),
-            EB_Openverse_Blocks_Api::makeRequestHeader(
-                array(
-					'Content-Type' => 'application/json',
-                )
-            ),
+            '',
+            array(),
+            // Request options, not headers: the body is sent as plain form
+            // fields, which the API accepts (a multipart Content-Type header
+            // makes the token endpoint answer 400).
             array(
                 'timeout' => 20,
             )
@@ -230,12 +230,18 @@ class EB_Openverse_Block_Ajax {
         // get client idd ... from db
         $settings = get_option( 'eb_settings' );
 
+        // Not registered: no token. Return nothing rather than ending the request, so
+        // the image search that also calls this can still run without a token.
         if ( ! is_array( $settings ) || ! isset( $settings['openverseApi'] ) ) {
-            wp_send_json_error( "Couldn't found data" );
+            return array();
         }
 
 		$client_id     = $settings['openverseApi']['client_id'] ?? '';
 		$client_secret = $settings['openverseApi']['client_secret'] ?? '';
+
+        if ( empty( $client_id ) || empty( $client_secret ) ) {
+            return array();
+        }
 
         // Registration for client id and client secret
         $url = 'https://api.openverse.org/v1/auth_tokens/token/';
@@ -247,22 +253,26 @@ class EB_Openverse_Block_Ajax {
                 'client_secret' => $client_secret,
                 'grant_type'    => 'client_credentials',
             ),
-            EB_Openverse_Blocks_Api::makeRequestHeader(
-                array(
-					'Content-Type' => 'multipart/form-data',
-                )
-            ),
+            '',
+            array(),
+            // Request options, not headers: the body is sent as plain form
+            // fields, which the API accepts (a multipart Content-Type header
+            // makes the token endpoint answer 400).
             array(
                 'timeout' => 20,
             )
         );
 
         $response_array                  = is_object( $response ) ? get_object_vars( $response ) : (array) $response;
-        $access_token                    = $response_array['access_token'] ?? null;
+        $access_token                    = $response_array['access_token'] ?? '';
         $access_token_expires_in         = (int) ( $response_array['expires_in'] ?? 0 );
         $deduct_second_from_expire_token = 60;
+        $ttl                             = $access_token_expires_in - $deduct_second_from_expire_token;
 
-        $set = set_transient( 'eb_openverse_token', $access_token, $access_token_expires_in - $deduct_second_from_expire_token );
+        // Only cache a real token, and never with an expiry of 0 (which means "never expires").
+        if ( is_string( $access_token ) && '' !== $access_token && $ttl > 0 ) {
+            set_transient( 'eb_openverse_token', $access_token, $ttl );
+        }
 
         return $response_array;
     }
@@ -275,6 +285,9 @@ class EB_Openverse_Block_Ajax {
         self::require_capability( 'manage_options' );
 
         $response = self::eb_generate_openverse_token_callback();
+        if ( empty( $response ) ) {
+            wp_send_json_error( "Couldn't found data" );
+        }
 
         // The token is cached server side; the editor only needs to know it worked.
         unset( $response['access_token'] );
@@ -314,15 +327,15 @@ class EB_Openverse_Block_Ajax {
 
         $param = array_merge( $param, $values );
 
+        $request_headers = array( 'Content-Type' => 'application/json' );
+        if ( ! empty( $token ) ) {
+            $request_headers['Authorization'] = 'Bearer ' . $token;
+        }
+
         $response = EB_Openverse_Blocks_Api::get(
             $url,
             $param,
-            EB_Openverse_Blocks_Api::makeRequestHeader(
-                array(
-					'Content-Type' => 'application/json',
-					'X-API-KEY'    => $token,
-                )
-            ),
+            EB_Openverse_Blocks_Api::makeRequestHeader( $request_headers ),
             array(
                 'timeout' => 20,
             )
@@ -362,12 +375,14 @@ class EB_Openverse_Block_Ajax {
             }
         }
 
-        try {
-            echo esc_url( wp_get_attachment_url( self::do_upload( $file, $filename ) ) );
-        } catch ( \Exception $e ) {
-            echo esc_html( 'Upload failed, details: ' . $e->getMessage() );
+        $attachment_id = self::do_upload( $file, $filename );
+        $attachment    = $attachment_id ? wp_get_attachment_url( $attachment_id ) : false;
+
+        if ( ! $attachment ) {
+            wp_send_json_error( __( 'The image could not be imported into the Media Library.', 'eb-openverse-block' ), 500 );
         }
 
+        echo esc_url( $attachment );
         wp_die();
 
     }

@@ -8,7 +8,7 @@ import {
   BlockAlignmentToolbar,
 } from "@wordpress/block-editor";
 import { ToolbarButton, Toolbar } from "@wordpress/components";
-import { edit } from "@wordpress/icons";
+import { edit, plus } from "@wordpress/icons";
 import { useEffect, useState } from "@wordpress/element";
 import { select, useSelect } from "@wordpress/data";
 
@@ -24,6 +24,10 @@ const { duplicateBlockIdFix } = window.EBOpenverseControls;
 
 import SeachModal from "./template-components/searchModal";
 import DisplayImage from "./template-components/displayImage";
+import {
+  getImages,
+  attributesFromImages,
+} from "./template-components/imageHelpers";
 import Search from "./template-components/search";
 import { OpenverseMainIcon } from "./template-components/icons/openverseMainIcon";
 import { ApiInfo } from "./template-components/apiInfo";
@@ -50,6 +54,7 @@ export default function Edit(props) {
     imageurl,
     apiInfo,
     searchQ,
+    cover,
   } = attributes;
 
   const [loadingApi, setLoadingApi] = useState(false);
@@ -66,6 +71,19 @@ export default function Edit(props) {
   });
 
   const [openverseModal, setOpenverseModal] = useState(false);
+  // "replace" swaps every image in the block, "append" adds to them.
+  const [openverseModalMode, setOpenverseModalMode] = useState("replace");
+
+  const openModal = (mode) => {
+    setOpenverseModalMode(mode);
+    setOpenverseModal(true);
+  };
+
+  const removeImage = (index) => {
+    setAttributes(
+      attributesFromImages(getImages(attributes).filter((_, i) => i !== index))
+    );
+  };
 
   const [pagination, setPagination] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -270,6 +288,16 @@ export default function Edit(props) {
     }
   }, [pagination]);
 
+  // The inserter preview passes `cover` through the block's example: show the
+  // preview image instead of the live search form.
+  if (cover) {
+    return (
+      <div>
+        <img src={cover} alt={__("Openverse block preview", "eb-openverse-block")} style={{ maxWidth: "100%" }} />
+      </div>
+    );
+  }
+
   return (
     <>
       {isSelected && imageurl && <Inspector {...props} />}
@@ -290,9 +318,15 @@ export default function Edit(props) {
               <Toolbar>
                 <ToolbarButton
                   className="components-toolbar__control"
-                  label={__("Replace Image", "eb-openverse-block")}
+                  label={__("Replace Images", "eb-openverse-block")}
                   icon={edit}
-                  onClick={() => setOpenverseModal(true)}
+                  onClick={() => openModal("replace")}
+                />
+                <ToolbarButton
+                  className="components-toolbar__control"
+                  label={__("Add More Images", "eb-openverse-block")}
+                  icon={plus}
+                  onClick={() => openModal("append")}
                 />
               </Toolbar>
             </BlockControls>
@@ -306,7 +340,12 @@ export default function Edit(props) {
             }`}
             data-id={blockId}
           >
-            {imageurl && <DisplayImage attributes={attributes}></DisplayImage>}
+            {imageurl && (
+              <DisplayImage
+                attributes={attributes}
+                onRemove={removeImage}
+              ></DisplayImage>
+            )}
 
             {!imageurl && (
               <>
@@ -407,6 +446,7 @@ export default function Edit(props) {
               setOpenverseModal={setOpenverseModal}
               openverseDataFetch={openverseDataFetch}
               openverseDataCount={openverseDataCount}
+              mode={openverseModalMode}
             ></SeachModal>
           </div>
         </div>

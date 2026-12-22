@@ -1,6 +1,7 @@
 import { __ } from "@wordpress/i18n";
 import { useBlockProps } from "@wordpress/block-editor";
 import { safeUrl } from "./template-components/safeUrl";
+import { Attribution } from "./template-components/displayImage";
 
 const save = ({ attributes }) => {
   const {
@@ -12,7 +13,11 @@ const save = ({ attributes }) => {
     classHook,
     imageurl,
     imageAttr,
+    images,
   } = attributes;
+
+  // More than one image: a grid. A single image keeps the markup it always had.
+  const isGallery = Array.isArray(images) && images.length > 1;
 
   return (
     <div {...useBlockProps.save()}>
@@ -22,11 +27,29 @@ const save = ({ attributes }) => {
             className={`eb-openverse-wrapper ${blockId} img-style-${stylePreset} ${attributionStyle}  ${hoverEffect}`}
             data-id={blockId}
           >
-            <div className="image-wrapper">
-              <img src={imageurl} alt={imageAttr.title} />
-            </div>
+            {isGallery && (
+              <div className="eb-openverse-gallery">
+                {images.map(({ url, ...attr }, index) => (
+                  <div
+                    className="eb-openverse-gallery-item"
+                    key={`${url}-${index}`}
+                  >
+                    <div className="image-wrapper">
+                      <img src={url} alt={attr.title} />
+                    </div>
+                    {displayAttribution && <Attribution imageAttr={attr} />}
+                  </div>
+                ))}
+              </div>
+            )}
 
-            {displayAttribution && (
+            {!isGallery && (
+              <div className="image-wrapper">
+                <img src={imageurl} alt={imageAttr.title} />
+              </div>
+            )}
+
+            {!isGallery && displayAttribution && (
               <>
                 <div className="image-attribution">
                   {imageAttr.title && (
