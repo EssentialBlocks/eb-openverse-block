@@ -1,10 +1,11 @@
 <?php
 /**
  * Plugin Name:     EB Openverse Block
+ * Plugin URI:      https://essential-blocks.com/
  * Description:     Easily search & use royalty free images, stock photos, CC-licensed images, etc from Openverse for your website.
  * Version:         1.2.6
  * Author:          WPDeveloper
- * Author URI:      https://wpdeveloper.net
+ * Author URI:      https://wpdeveloper.com/
  * License:         GPL-3.0-or-later
  * License URI:     https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:     eb-openverse-block
